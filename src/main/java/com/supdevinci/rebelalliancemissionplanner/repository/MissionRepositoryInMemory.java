@@ -3,18 +3,30 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
-public class MissionRepositoryInMemory implements MissionRepository{
+public class MissionRepositoryInMemory implements MissionRepository {
+
+    private final Map<Integer, Mission> missions = new ConcurrentHashMap<>();
+
     @Override
     public List<Mission> findAll() {
-        return List.of();
+        return List.copyOf(new ArrayList<>(missions.values()));
     }
 
     @Override
     public Optional<Mission> findById(int id) {
-        return Optional.empty();
+        return Optional.ofNullable(missions.get(id));
+    }
+
+    @Override
+    public Mission save(Mission mission) {
+        missions.put(mission.id(), mission);
+        return mission;
     }
 }
