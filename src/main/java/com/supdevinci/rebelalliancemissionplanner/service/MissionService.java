@@ -35,6 +35,7 @@ public class MissionService {
     }
 
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
+
         // R1 : la planète, le vaisseau et chaque membre de l'équipage doivent exister
         Planete planete = planeteRepository.findById(planeteId)
                 .orElseThrow(() -> new ElementIntrouvableException("Planète", planeteId));
@@ -55,19 +56,17 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau.nom(), equipage.size(), max);
         }
 
-        //R3 : Un vaisseau ne peut pas être engagé sur deux missions à la fois.
-
-        boolean  dejaEnMission = missionRepository
+        // R3 : un vaisseau ne peut pas être engagé sur deux missions à la fois
+        missionRepository
                 .findAll()
                 .stream()
-                .anyMatch(mission -> mission.vaisseau().id() == vaisseauId);
-        ;
+                .filter(mission -> mission.vaisseau().id() == vaisseauId)
+                .findFirst()
+                .ifPresent(mission -> {
+                    throw new VaisseauDejaEnMissionException(vaisseau.nom(), mission.nom());
+                });
 
-        if (dejaEnMission){
-            throw new VaisseauDejaEnMissionException(vaisseau.nom(), vaisseauId);
-        }
-
-        // Toutes les règles sont respectées : on crée la mission et on l'enregistre
+        // Règles respectées : on crée la mission et on l'enregistre
         UUID id = UUID.randomUUID();
         Mission mission = new Mission(id, nom, planete, vaisseau, equipage);
         return missionRepository.save(mission);
