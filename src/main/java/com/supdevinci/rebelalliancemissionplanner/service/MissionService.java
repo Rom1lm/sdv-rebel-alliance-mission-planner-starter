@@ -1,6 +1,8 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
@@ -30,17 +32,14 @@ public class MissionService {
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
         // R1 : la planète, le vaisseau et chaque membre de l'équipage doivent exister
         planeteRepository.findById(planeteId)
-                .orElseThrow(() -> new ElementIntrouvableException(
-                        "Planète " + planeteId + " introuvable dans le catalogue"));
+                .orElseThrow(() -> new ElementIntrouvableException("Planète", planeteId));
 
         Vaisseau vaisseau = vaisseauRepository.findById(vaisseauId)
-                .orElseThrow(() -> new ElementIntrouvableException(
-                        "Vaisseau " + vaisseauId + " introuvable dans le catalogue"));
+                .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", vaisseauId));
 
         for (int personnageId : equipageIds) {
             personnageRepository.findById(personnageId)
-                    .orElseThrow(() -> new ElementIntrouvableException(
-                            "Personnage " + personnageId + " introuvable dans le catalogue"));
+                    .orElseThrow(() -> new ElementIntrouvableException("Personnage", personnageId));
         }
 
         //R2 : L'équipage ne peut pas dépasser la capacité du vaisseau : un pilote + ses passagers.
@@ -49,17 +48,13 @@ public class MissionService {
         int max = capacite + 1;
 
         if (equipageIds.size() > max) {
-            throw new EquipageTropNombreuxException(
-                    "Le vaisseau " + vaisseau.nom() + " accepte " + max
-                            + " personnes au plus (1 pilote + " + capacite + " passagers), équipage demandé : "
-                            + equipageIds.size());
+            throw new EquipageTropNombreuxException(vaisseau.nom(), equipageIds.size(), max);
         }
 
         //R3 : Un vaisseau ne peut pas être engagé sur deux missions à la fois.
 
         boolean  dejaEnMission = missionRepository.findAll().stream()
-                .anyMatch(mission -> mission.vaisseauId() == vaisseauId);
-        ;
+                .anyMatch(mission -> mission.vaisseau().id() == vaisseauId);
 
 
 
