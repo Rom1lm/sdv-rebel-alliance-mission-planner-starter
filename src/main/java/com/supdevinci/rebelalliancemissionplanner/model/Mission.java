@@ -1,0 +1,25 @@
+package com.supdevinci.rebelalliancemissionplanner.model;
+
+import java.util.List;
+
+public record Mission (int id, String nom, Planete planete, Vaisseau vaisseau, List<Personnage> personnages){
+    public Mission {
+        if (nom == null || nom.isBlank()) {
+            throw new IllegalArgumentException("Le nom de la mission " + id + " est obligatoire");
+        }
+        if (planete == null) {
+            throw new IllegalArgumentException("La mission " + nom + " doit avoir une planète cible");
+        }
+        if (vaisseau == null) {
+            throw new IllegalArgumentException("La mission " + nom + " doit avoir un vaisseau");
+        }
+        if (personnages == null || personnages.isEmpty()) {
+            throw new IllegalArgumentException("La mission " + nom + " doit avoir au moins un membre d'équipage");
+        }
+        if (personnages.contains(null)) {
+            throw new IllegalArgumentException("L'équipage de la mission " + nom + " contient un membre vide");
+        }
+        
+        personnages = List.copyOf(personnages);
+    }
+}
