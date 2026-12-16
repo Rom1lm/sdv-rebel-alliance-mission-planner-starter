@@ -15,6 +15,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class MissionService {
 
@@ -63,12 +64,12 @@ public class MissionService {
                 });
 
         // Toutes les règles sont respectées : on crée la mission et on l'enregistre
-        int id = missionRepository.findAll().size() + 1;
+        UUID id = UUID.randomUUID();
         Mission mission = new Mission(id, nom, planete, vaisseau, equipage);
         return missionRepository.save(mission);
     }
 
-    public Mission trouverMission(int id) {
+    public Mission trouverMission(UUID id) {
         return missionRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Mission", id));
     }

@@ -7,12 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
 public class MissionRepositoryInMemory implements MissionRepository {
 
-    private final Map<Integer, Mission> missions = new ConcurrentHashMap<>();
+    private final Map<UUID, Mission> missions = new ConcurrentHashMap<>();
 
     @Override
     public List<Mission> findAll() {
@@ -20,7 +21,7 @@ public class MissionRepositoryInMemory implements MissionRepository {
     }
 
     @Override
-    public Optional<Mission> findById(int id) {
+    public Optional<Mission> findById(UUID id) {
         return Optional.ofNullable(missions.get(id));
     }
 
