@@ -35,11 +35,11 @@ public class MissionService {
 
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
         // R1 : la planète, le vaisseau et chaque membre de l'équipage doivent exister
-        planeteRepository.findById(planeteId)
-                .orElseThrow(() -> new ElementIntrouvableException("Planète", planeteId));
-
         Planete planete = planeteRepository.findById(planeteId)
                 .orElseThrow(() -> new ElementIntrouvableException("Planète", planeteId));
+
+        Vaisseau vaisseau = vaisseauRepository.findById(vaisseauId)
+                .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", vaisseauId));
 
         List<Personnage> equipage = new ArrayList<>();
         for (int personnageId : equipageIds) {
@@ -48,42 +48,24 @@ public class MissionService {
             equipage.add(personnage);
         }
 
-        Vaisseau vaisseau = vaisseauRepository.findById(vaisseauId)
-                .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", vaisseauId));
-
-        for (int personnageId : equipageIds) {
-            personnageRepository.findById(personnageId)
-                    .orElseThrow(() -> new ElementIntrouvableException("Personnage", personnageId));
+        // R2 : l'équipage ne peut pas dépasser 1 pilote + la capacité passagers
+        int max = vaisseau.capacitePassagers() + 1;
+        if (equipage.size() > max) {
+            throw new EquipageTropNombreuxException(vaisseau.nom(), equipage.size(), max);
         }
 
-
-        //R2 : L'équipage ne peut pas dépasser la capacité du vaisseau : un pilote + ses passagers.
-
-        int capacite = vaisseau.capacitePassagers();
-        int max = capacite + 1;
-
-        if (equipageIds.size() > max) {
-            throw new EquipageTropNombreuxException(vaisseau.nom(), equipageIds.size(), max);
-        }
-
-
-        //R3 : Un vaisseau ne peut pas être engagé sur deux missions à la fois.
-
-        boolean  dejaEnMission = missionRepository
-                .findAll()
-                .stream()
-                .anyMatch(mission -> mission.vaisseau().id() == vaisseauId);
-        ;
-
-        if (!dejaEnMission){
-            throw new VaisseauDejaEnMissionException(vaisseau.nom(), vaisseauId);
-        }
+        // R3 : un vaisseau ne peut pas être engagé sur deux missions à la fois
+        missionRepository.findAll().stream()
+                .filter(m -> m.vaisseau().id() == vaisseauId)
+                .findFirst()
+                .ifPresent(m -> {
+                    throw new VaisseauDejaEnMissionException(vaisseau.nom(), m.nom());
+                });
 
         // Toutes les règles sont respectées : on crée la mission et on l'enregistre
         int id = missionRepository.findAll().size() + 1;
         Mission mission = new Mission(id, nom, planete, vaisseau, equipage);
-        missionRepository.save(mission);
-        return mission;
+        return missionRepository.save(mission);
     }
 
     public Mission trouverMission(int id) {
