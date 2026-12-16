@@ -55,17 +55,15 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau.nom(), equipage.size(), max);
         }
 
-        //R3 : Un vaisseau ne peut pas être engagé sur deux missions à la fois.
-
-        boolean  dejaEnMission = missionRepository
+        // R3 : un vaisseau ne peut pas être engagé sur deux missions à la fois
+        missionRepository
                 .findAll()
                 .stream()
-                .anyMatch(mission -> mission.vaisseau().id() == vaisseauId);
-        ;
-
-        if (dejaEnMission){
-            throw new VaisseauDejaEnMissionException(vaisseau.nom(), vaisseauId);
-        }
+                .filter(mission -> mission.vaisseau().id() == vaisseauId)
+                .findFirst()
+                .ifPresent(mission -> {
+                    throw new VaisseauDejaEnMissionException(vaisseau.nom(), mission.nom());
+                });
 
         // Toutes les règles sont respectées : on crée la mission et on l'enregistre
         UUID id = UUID.randomUUID();
