@@ -18,7 +18,7 @@ public class GestionnaireExceptions {
 
     @ExceptionHandler(EquipageTropNombreuxException.class)
     public ProblemDetail equipageTropNombreux(EquipageTropNombreuxException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
     }
 
     @ExceptionHandler(VaisseauDejaEnMissionException.class)

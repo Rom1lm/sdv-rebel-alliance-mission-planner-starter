@@ -12,6 +12,8 @@ import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,7 @@ public class MissionService {
     private final VaisseauRepository vaisseauRepository;
     private final PlaneteRepository planeteRepository;
     private final PersonnageRepository personnageRepository;
+    private static final Logger LOG = LoggerFactory.getLogger(MissionService.class);
 
     public MissionService(MissionRepository missionRepository,
                           VaisseauRepository vaisseauRepository,
@@ -69,7 +72,9 @@ public class MissionService {
         // Règles respectées : on crée la mission et on l'enregistre
         UUID id = UUID.randomUUID();
         Mission mission = new Mission(id, nom, planete, vaisseau, equipage);
-        return missionRepository.save(mission);
+        Mission enregistree = missionRepository.save(mission);
+        LOG.info("Mission créée : {} (id {}, vaisseau {})", nom, id, vaisseau.nom());
+        return enregistree;
     }
 
     public Mission trouverMission(UUID id) {
