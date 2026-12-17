@@ -17,7 +17,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryI
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class MissionServiceReglesTest {
+class issionServiceReglesTest {
 
     private static final int TATOOINE = 1;
     private static final int MILLENNIUM_FALCON = 10;
