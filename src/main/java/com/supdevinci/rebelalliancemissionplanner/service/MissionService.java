@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEnMissionException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -14,6 +15,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,21 +27,26 @@ public class MissionService {
     private final VaisseauRepository vaisseauRepository;
     private final PlaneteRepository planeteRepository;
     private final PersonnageRepository personnageRepository;
+    private final int maxMissionsEnCours;
     private static final Logger LOG = LoggerFactory.getLogger(MissionService.class);
+
 
     public MissionService(MissionRepository missionRepository,
                           VaisseauRepository vaisseauRepository,
                           PlaneteRepository planeteRepository,
-                          PersonnageRepository personnageRepository) {
+                          PersonnageRepository personnageRepository,
+                          @Value("${mission.max-en-cours}") int maxMissionsEnCours) {
+
         this.missionRepository = missionRepository;
         this.vaisseauRepository = vaisseauRepository;
         this.planeteRepository = planeteRepository;
         this.personnageRepository = personnageRepository;
+        this.maxMissionsEnCours = maxMissionsEnCours;
     }
 
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
 
-        LOG.debug("Demande de création : {} (planète {}, vaisseau {}, équipage {})",nom, planeteId, vaisseauId, equipageIds);
+        LOG.debug("Demande de création : {} (planète {}, vaisseau {}, équipage {})", nom, planeteId, vaisseauId, equipageIds);
 
         // R1 : la planète, le vaisseau et chaque membre de l'équipage doivent exister
         Planete planete = planeteRepository.findById(planeteId)
@@ -64,16 +71,15 @@ public class MissionService {
         List<Mission> missionsEnCours = missionRepository.findAll().stream()
                 .filter(mission -> !mission.estTerminee())
                 .toList();
-        // R6 : le nombre de missions en cours est limité
-        // R6 avant R3 car si R3 est avant, R6 ne se déclanche pas
-        if (missionsEnCours.size() >= MAX_MISSIONS_EN_COURS) {
-            throw new TropDeMissionsException(MAX_MISSIONS_EN_COURS);
+
+        // R6 : le nombre de missions en cours est limité.
+        // Vérifiée avant R3 : avec 4 vaisseaux, R3 refuserait toujours la 5e mission avant R6.
+        if (missionsEnCours.size() >= maxMissionsEnCours) {
+            throw new TropDeMissionsException(missionsEnCours.size(), maxMissionsEnCours);
         }
 
-        // R3 : un vaisseau ne peut pas être engagé sur deux missions à la fois
-        missionRepository
-                .findAll()
-                .stream()
+        // R3 (modifiée par R5) : un vaisseau ne peut pas être engagé sur deux missions non terminées
+        missionsEnCours.stream()
                 .filter(mission -> mission.vaisseau().id() == vaisseauId)
                 .findFirst()
                 .ifPresent(mission -> {
@@ -103,5 +109,9 @@ public class MissionService {
 
     public List<Mission> listerMissions() {
         return missionRepository.findAll();
+    }
+
+    public int getMaxMissionsEnCours() {
+        return maxMissionsEnCours;
     }
 }

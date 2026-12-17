@@ -8,3 +8,6 @@ server:
 logging:
   level:
     com.supdevinci: DEBUG
+
+mission:
+  max-missions-en-cours: 4
