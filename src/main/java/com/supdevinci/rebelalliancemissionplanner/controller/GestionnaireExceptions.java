@@ -3,26 +3,43 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEnMissionException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestControllerAdvice
-public class GestionnaireExceptions {
+public class GestionnaireExceptions extends ResponseEntityExceptionHandler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GestionnaireExceptions.class);
 
     @ExceptionHandler(ElementIntrouvableException.class)
     public ProblemDetail introuvable(ElementIntrouvableException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        return refuser(HttpStatus.NOT_FOUND, e);
     }
 
     @ExceptionHandler(EquipageTropNombreuxException.class)
     public ProblemDetail equipageTropNombreux(EquipageTropNombreuxException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+        return refuser(HttpStatus.UNPROCESSABLE_CONTENT, e);
     }
 
     @ExceptionHandler(VaisseauDejaEnMissionException.class)
     public ProblemDetail vaisseauDejaEnMission(VaisseauDejaEnMissionException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        return refuser(HttpStatus.CONFLICT, e);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail erreurInattendue(Exception e) {
+        LOG.error("Erreur inattendue", e);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue");
+    }
+
+    private ProblemDetail refuser(HttpStatus statut, Exception e) {
+        LOG.warn("Requête refusée ({}) : {}", statut.value(), e.getMessage());
+        return ProblemDetail.forStatusAndDetail(statut, e.getMessage());
     }
 }

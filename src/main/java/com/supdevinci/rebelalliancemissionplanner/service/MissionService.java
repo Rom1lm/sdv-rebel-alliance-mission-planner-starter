@@ -39,6 +39,8 @@ public class MissionService {
 
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
 
+        LOG.debug("Demande de création : {} (planète {}, vaisseau {}, équipage {})",nom, planeteId, vaisseauId, equipageIds);
+
         // R1 : la planète, le vaisseau et chaque membre de l'équipage doivent exister
         Planete planete = planeteRepository.findById(planeteId)
                 .orElseThrow(() -> new ElementIntrouvableException("Planète", planeteId));
