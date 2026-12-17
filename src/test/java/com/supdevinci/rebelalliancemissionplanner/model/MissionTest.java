@@ -13,10 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-<<<<<<< HEAD
-=======
 // Une mission invalide ne doit pas pouvoir être construite, même sans passer par le service.
->>>>>>> f7e80ed384f1f2f296d1b3eef90f0189204ff481
 class MissionTest {
 
     private static final UUID ID = UUID.randomUUID();
