@@ -32,3 +32,36 @@ Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations s
 > Les noms des classes, des attributs, des méthodes et des packages **ne sont pas imposés** : renommez, déplacez, complétez librement.
 
 Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
+
+
+## API
+
+| Verbe | URL | Description | Succès |
+|---|---|---|---|
+| GET | `/catalogue/planetes` | Lister les planètes | 200 |
+| GET | `/catalogue/vaisseaux` | Lister les vaisseaux | 200 |
+| GET | `/catalogue/personnages` | Lister les personnages | 200 |
+| POST | `/missions` | Créer une mission | 201 + `Location` |
+| GET | `/missions` | Lister les missions | 200 |
+| GET | `/missions/{id}` | Consulter une mission | 200 |
+
+
+### Exemples
+
+```bash
+# Consulter le catalogue
+curl http://localhost:8080/catalogue/planetes
+curl http://localhost:8080/catalogue/vaisseaux
+curl http://localhost:8080/catalogue/personnages
+
+# Créer une mission
+curl -i -X POST http://localhost:8080/missions \
+  -H "Content-Type: application/json" \
+  -d '{"nom":"Reconnaissance","planeteId":3,"vaisseauId":12,"equipageIds":[1]}'
+
+# Lister les missions
+curl http://localhost:8080/missions
+
+# Consulter une mission (remplacer {id} par l'identifiant reçu)
+curl http://localhost:8080/missions/{id}
+```
