@@ -32,3 +32,15 @@ Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations s
 > Les noms des classes, des attributs, des méthodes et des packages **ne sont pas imposés** : renommez, déplacez, complétez librement.
 
 Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
+
+
+## API
+
+| Verbe | URL | Description | Succès |
+|---|---|---|---|
+| GET | `/catalogue/planetes` | Lister les planètes | 200 |
+| GET | `/catalogue/vaisseaux` | Lister les vaisseaux | 200 |
+| GET | `/catalogue/personnages` | Lister les personnages | 200 |
+| POST | `/missions` | Créer une mission | 201 + `Location` |
+| GET | `/missions` | Lister les missions | 200 |
+| GET | `/missions/{id}` | Consulter une mission | 200 |
