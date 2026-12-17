@@ -27,7 +27,7 @@ public class CatalogueService {
     public List<Planete> listerPlanetes() {return planeteRepository.findAll();}
     public List<Personnage> listerPersonnages() {return personnageRepository.findAll();}
 
-    public Vaisseau trouverVaissea(int id) {
+    public Vaisseau trouverVaisseau(int id) {
         return vaisseauRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", id));
     }public Planete trouverPlanete(int id) {
