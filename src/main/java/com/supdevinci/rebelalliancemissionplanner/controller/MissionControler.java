@@ -10,15 +10,14 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/missions")
-public class MissionController {
+public class MissionControler {
     private final MissionService missionService;
 
-    public MissionController (MissionService missionService){
+    public MissionControler(MissionService missionService){
         this.missionService = missionService;
     }
 
