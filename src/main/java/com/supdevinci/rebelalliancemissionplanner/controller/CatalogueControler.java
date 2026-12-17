@@ -28,4 +28,6 @@ public class CatalogueControler {
     public PersonnagesDTO listerPersonnages(){
         return PersonnagesDTO.from(catalogueService.listerPersonnages());
     }
+
+
 }
