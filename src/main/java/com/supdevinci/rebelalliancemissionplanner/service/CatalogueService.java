@@ -6,8 +6,12 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 
+
+@Service
 public class CatalogueService {
     private final VaisseauRepository vaisseauRepository;
     private final PlaneteRepository planeteRepository;

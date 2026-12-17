@@ -16,11 +16,13 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class MissionService {
 
     private final MissionRepository missionRepository;
@@ -75,7 +77,7 @@ public class MissionService {
         // R6 : le nombre de missions en cours est limité.
         // Vérifiée avant R3 : avec 4 vaisseaux, R3 refuserait toujours la 5e mission avant R6.
         if (missionsEnCours.size() >= maxMissionsEnCours) {
-            throw new TropDeMissionsException(missionsEnCours.size(), maxMissionsEnCours);
+            throw new TropDeMissionsException(maxMissionsEnCours);
         }
 
         // R3 (modifiée par R5) : un vaisseau ne peut pas être engagé sur deux missions non terminées
