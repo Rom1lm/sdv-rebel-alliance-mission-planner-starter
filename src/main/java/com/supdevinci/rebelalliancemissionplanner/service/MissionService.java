@@ -61,6 +61,15 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau.nom(), equipage.size(), max);
         }
 
+        List<Mission> missionsEnCours = missionRepository.findAll().stream()
+                .filter(mission -> !mission.estTerminee())
+                .toList();
+        // R6 : le nombre de missions en cours est limité
+        // R6 avant R3 car si R3 est avant, R6 ne se déclanche pas
+        if (missionsEnCours.size() >= MAX_MISSIONS_EN_COURS) {
+            throw new TropDeMissionsException(MAX_MISSIONS_EN_COURS);
+        }
+
         // R3 : un vaisseau ne peut pas être engagé sur deux missions à la fois
         missionRepository
                 .findAll()
@@ -77,6 +86,14 @@ public class MissionService {
         Mission enregistree = missionRepository.save(mission);
         LOG.info("Mission créée : {} (id {}, vaisseau {})", nom, id, vaisseau.nom());
         return enregistree;
+    }
+
+    // R5 : terminer une mission libère son vaisseau
+    public Mission terminerMission(UUID id) {
+        Mission terminee = missionRepository.save(trouverMission(id).terminer());
+        LOG.info("Mission terminée : {} (id {}), vaisseau {} libéré",
+                terminee.nom(), id, terminee.vaisseau().nom());
+        return terminee;
     }
 
     public Mission trouverMission(UUID id) {
