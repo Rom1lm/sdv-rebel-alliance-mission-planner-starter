@@ -4,6 +4,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
+import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,5 +18,12 @@ public class ServiceConfig {
                                          PlaneteRepository planeteRepository,
                                          PersonnageRepository personnageRepository) {
         return new MissionService(missionRepository, vaisseauRepository, planeteRepository, personnageRepository);
+    }
+
+    @Bean
+    public CatalogueService catalogueService(VaisseauRepository vaisseauRepository,
+                                             PlaneteRepository planeteRepository,
+                                             PersonnageRepository personnageRepository) {
+        return new CatalogueService(vaisseauRepository, planeteRepository, personnageRepository);
     }
 }

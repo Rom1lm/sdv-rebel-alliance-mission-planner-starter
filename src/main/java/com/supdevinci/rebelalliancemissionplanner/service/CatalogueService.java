@@ -30,10 +30,14 @@ public class CatalogueService {
     public Vaisseau trouverVaisseau(int id) {
         return vaisseauRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", id));
-    }public Planete trouverPlanete(int id) {
+    }
+
+    public Planete trouverPlanete(int id) {
         return planeteRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Planete", id));
-    }public Personnage trouverPersonnage(int id) {
+    }
+
+    public Personnage trouverPersonnage(int id) {
         return personnageRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Personnage", id));
     }
