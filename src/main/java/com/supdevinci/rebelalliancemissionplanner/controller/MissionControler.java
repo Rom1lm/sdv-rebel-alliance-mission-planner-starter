@@ -46,4 +46,9 @@ public class MissionControler {
                 .toUri();
         return ResponseEntity.created(adresse).body(MissionDTO.from(mission));
     }
+
+    @PostMapping
+    public MissionDTO terminee(@PathVariable UUID id){
+        return MissionDTO.from(missionService.terminerMission(id));
+    }
 }

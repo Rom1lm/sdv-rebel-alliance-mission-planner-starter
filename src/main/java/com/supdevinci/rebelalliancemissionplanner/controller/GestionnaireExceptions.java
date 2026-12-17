@@ -1,8 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
-import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEnMissionException;
+import com.supdevinci.rebelalliancemissionplanner.exception.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -41,5 +39,14 @@ public class GestionnaireExceptions extends ResponseEntityExceptionHandler {
     private ProblemDetail refuser(HttpStatus statut, Exception e) {
         LOG.warn("Requête refusée ({}) : {}", statut.value(), e.getMessage());
         return ProblemDetail.forStatusAndDetail(statut, e.getMessage());
+    }
+
+    @ExceptionHandler(MissionDejaTermineeException.class)
+    public ProblemDetail missionDejaTerminee(MissionDejaTermineeException e){
+        return refuser(HttpStatus.CONFLICT, e);
+    }
+    @ExceptionHandler(TropDeMissionsException.class)
+    public ProblemDetail tropDeMissions(TropDeMissionsException e) {
+        return refuser(HttpStatus.CONFLICT, e);
     }
 }
