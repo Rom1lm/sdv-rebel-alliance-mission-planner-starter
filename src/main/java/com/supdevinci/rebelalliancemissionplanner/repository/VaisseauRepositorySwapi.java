@@ -30,8 +30,8 @@ public class VaisseauRepositorySwapi implements VaisseauRepository{
         } catch (RestClientException e) {
             throw new SwapiIndisponibleException("SWAPI indisponible", e);
         }
+        return ;
 
-        return
     }
 
     @Override
