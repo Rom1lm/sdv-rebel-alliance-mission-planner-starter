@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionsDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.swapi.PageStarshipsDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.swapi.StarshipDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.SwapiIndisponibleException;
@@ -30,8 +31,7 @@ public class VaisseauRepositorySwapi implements VaisseauRepository{
         } catch (RestClientException e) {
             throw new SwapiIndisponibleException("SWAPI indisponible", e);
         }
-        return ;
-
+        return page.versVaisseaux();
     }
 
     @Override
