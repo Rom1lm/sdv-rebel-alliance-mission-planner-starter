@@ -37,7 +37,7 @@ public class MissionService {
                           VaisseauRepository vaisseauRepository,
                           PlaneteRepository planeteRepository,
                           PersonnageRepository personnageRepository,
-                          @Value("${mission.max-en-cours}") int maxMissionsEnCours) {
+                          @Value("${mission.max-missions-en-cours}") int maxMissionsEnCours) {
 
         this.missionRepository = missionRepository;
         this.vaisseauRepository = vaisseauRepository;

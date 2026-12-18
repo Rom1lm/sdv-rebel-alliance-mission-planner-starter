@@ -1,10 +1,14 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.UUID;
+
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
@@ -32,7 +36,8 @@ class MissionServiceReglesTest {
                 new MissionRepositoryInMemory(),
                 new VaisseauRepositoryInMemory(),
                 new PlaneteRepositoryInMemory(),
-                new PersonnageRepositoryInMemory());
+                new PersonnageRepositoryInMemory(),
+                4);
     }
 
     // ---------- R1 : tout doit exister dans le catalogue ----------
@@ -97,5 +102,29 @@ class MissionServiceReglesTest {
 
         assertThrows(VaisseauDejaEnMissionException.class,
                 () -> service.creerMission("Seconde", TATOOINE, X_WING, List.of(9)));
+    }
+
+    // ---------- Tests simples : création et recherche ----------
+
+    @Test
+    void une_mission_creee_peut_etre_retrouvee_par_son_id() {
+        Mission creee = service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(1));
+
+        Mission trouvee = service.trouverMission(creee.id());
+
+        assertEquals("Reconnaissance", trouvee.nom());
+        assertEquals(1, service.listerMissions().size());
+    }
+
+    @Test
+    void chercher_une_mission_inexistante_leve_une_exception() {
+        assertThrows(ElementIntrouvableException.class,
+                () -> service.trouverMission(UUID.randomUUID()));
+    }
+
+    @Test
+    void une_mission_sans_equipage_est_refusee() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission("Vide", TATOOINE, X_WING, List.of()));
     }
 }
