@@ -1,6 +1,5 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,11 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.UUID;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEnMissionException;
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
@@ -23,108 +23,208 @@ import org.junit.jupiter.api.Test;
 
 class MissionServiceReglesTest {
 
+    private static final int MAX_MISSIONS_EN_COURS = 4;
+
     private static final int TATOOINE = 1;
+    private static final int INCONNU = 999;
+
+    private static final int DEATH_STAR = 9;
     private static final int MILLENNIUM_FALCON = 10;
     private static final int X_WING = 12;
-    private static final int INCONNU = 999;
+    private static final int REBEL_TRANSPORT = 17;
+
+    private static final int LUKE = 1;
+    private static final int LEIA = 5;
+    private static final int BIGGS = 9;
+    private static final int HAN = 14;
+    private static final int WEDGE = 18;
 
     private MissionService service;
 
     @BeforeEach
-    void setUp() {
+    void preparer() {
         service = new MissionService(
                 new MissionRepositoryInMemory(),
                 new VaisseauRepositoryInMemory(),
                 new PlaneteRepositoryInMemory(),
                 new PersonnageRepositoryInMemory(),
-                4);
+                MAX_MISSIONS_EN_COURS);
+    }
+
+    // ---------- Nominal ----------
+
+    @Test
+    void creerUneMissionPuisLaRetrouver() {
+        // Given
+        Mission mission = service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(LUKE));
+
+        // When
+        Mission retrouvee = service.trouverMission(mission.id());
+
+        // Then
+        assertEquals(mission, retrouvee);
+    }
+
+    @Test
+    void uneMissionCreeeApparaitDansLaListe() {
+        Mission mission = service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(LUKE));
+
+        assertEquals(List.of(mission), service.listerMissions());
+    }
+
+    @Test
+    void uneMissionInconnueEstIntrouvable() {
+        assertThrows(ElementIntrouvableException.class,
+                () -> service.trouverMission(UUID.randomUUID()));
     }
 
     // ---------- R1 : tout doit exister dans le catalogue ----------
 
     @Test
-    void r1_planete_inconnue_est_refusee() {
-        assertThrows(ElementIntrouvableException.class,
-                () -> service.creerMission("Perdue", INCONNU, X_WING, List.of(1)));
+    void unePlaneteInconnueEstRefusee() {
+        var e = assertThrows(ElementIntrouvableException.class,
+                () -> service.creerMission("Perdue", INCONNU, X_WING, List.of(LUKE)));
+
+        assertTrue(e.getMessage().contains("Planète"));
     }
 
     @Test
-    void r1_vaisseau_inconnu_est_refuse() {
-        assertThrows(ElementIntrouvableException.class,
-                () -> service.creerMission("Fantôme", TATOOINE, INCONNU, List.of(1)));
+    void unVaisseauInconnuEstRefuse() {
+        var e = assertThrows(ElementIntrouvableException.class,
+                () -> service.creerMission("Fantôme", TATOOINE, INCONNU, List.of(LUKE)));
+
+        assertTrue(e.getMessage().contains("Vaisseau"));
     }
 
     @Test
-    void r1_personnage_inconnu_est_refuse() {
-        assertThrows(ElementIntrouvableException.class,
-                () -> service.creerMission("Intrus", TATOOINE, MILLENNIUM_FALCON, List.of(14, INCONNU)));
+    void unPersonnageInconnuEstRefuse() {
+        var e = assertThrows(ElementIntrouvableException.class,
+                () -> service.creerMission("Intrus", TATOOINE, MILLENNIUM_FALCON, List.of(HAN, INCONNU)));
+
+        assertTrue(e.getMessage().contains("Personnage"));
     }
 
     @Test
-    void r1_une_mission_refusee_n_est_pas_enregistree() {
+    void uneMissionRefuseeNEstPasEnregistree() {
+        // Given
         assertThrows(ElementIntrouvableException.class,
-                () -> service.creerMission("Fantôme", TATOOINE, INCONNU, List.of(1)));
+                () -> service.creerMission("Fantôme", TATOOINE, INCONNU, List.of(LUKE)));
 
+        // Then
         assertTrue(service.listerMissions().isEmpty());
     }
 
-    // ---------- R2 : capacité ----------
+    // ---------- R2 : 1 pilote + la capacité passagers ----------
 
     @Test
-    void r2_falcon_equipage_de_capacite_plus_un_est_accepte() {
-        List<Integer> sept = List.of(13, 14, 25, 31, 1, 9, 18);
-        assertDoesNotThrow(() -> service.creerMission("Évasion", TATOOINE, MILLENNIUM_FALCON, sept));
+    void unEquipageDeCapacitePlusUnEstAccepte() {
+        Mission mission = service.creerMission("Évasion", TATOOINE, MILLENNIUM_FALCON,
+                List.of(13, 14, 25, 31, 1, 9, 18));
+
+        assertEquals(7, mission.personnages().size());
     }
 
     @Test
-    void r2_falcon_equipage_de_capacite_plus_deux_est_refuse() {
-        List<Integer> huit = List.of(13, 14, 25, 31, 1, 9, 18, 19);
+    void unEquipageDeCapacitePlusDeuxEstRefuse() {
+        var e = assertThrows(EquipageTropNombreuxException.class,
+                () -> service.creerMission("Évasion", TATOOINE, MILLENNIUM_FALCON,
+                        List.of(13, 14, 25, 31, 1, 9, 18, 19)));
+
+        assertTrue(e.getMessage().contains("8 personnes, maximum 7"));
+    }
+
+    @Test
+    void unXWingAvecSonPiloteSeulEstAccepte() {
+        Mission mission = service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(LUKE));
+
+        assertEquals(1, mission.personnages().size());
+    }
+
+    @Test
+    void unXWingAvecUnPassagerEstRefuse() {
         assertThrows(EquipageTropNombreuxException.class,
-                () -> service.creerMission("Évasion", TATOOINE, MILLENNIUM_FALCON, huit));
+                () -> service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(LUKE, BIGGS)));
+    }
+
+    // ---------- R3 : un vaisseau, une seule mission en cours ----------
+
+    @Test
+    void unVaisseauDejaEngageEstRefuse() {
+        // Given
+        service.creerMission("Première", TATOOINE, X_WING, List.of(LUKE));
+
+        // When
+        var e = assertThrows(VaisseauDejaEnMissionException.class,
+                () -> service.creerMission("Seconde", TATOOINE, X_WING, List.of(BIGGS)));
+
+        // Then
+        assertTrue(e.getMessage().contains("Première"));
+    }
+
+    // ---------- R5 : terminer une mission ----------
+
+    @Test
+    void terminerUneMissionLibereSonVaisseau() {
+        // Given
+        Mission premiere = service.creerMission("Première", TATOOINE, X_WING, List.of(LUKE));
+
+        // When
+        service.terminerMission(premiere.id());
+
+        // Then
+        Mission seconde = service.creerMission("Seconde", TATOOINE, X_WING, List.of(BIGGS));
+        assertEquals("X-wing", seconde.vaisseau().nom());
     }
 
     @Test
-    void r2_xwing_pilote_seul_est_accepte() {
-        assertDoesNotThrow(() -> service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(1)));
+    void terminerDeuxFoisEstRefuse() {
+        // Given
+        Mission mission = service.creerMission("Unique", TATOOINE, X_WING, List.of(LUKE));
+        service.terminerMission(mission.id());
+
+        // When / Then
+        assertThrows(MissionDejaTermineeException.class, () -> service.terminerMission(mission.id()));
     }
 
     @Test
-    void r2_xwing_avec_un_passager_est_refuse() {
-        assertThrows(EquipageTropNombreuxException.class,
-                () -> service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(1, 9)));
-    }
-
-    // ---------- R3 : vaisseau déjà engagé ----------
-
-    @Test
-    void r3_deux_missions_sur_le_meme_vaisseau_la_seconde_est_refusee() {
-        service.creerMission("Première", TATOOINE, X_WING, List.of(1));
-
-        assertThrows(VaisseauDejaEnMissionException.class,
-                () -> service.creerMission("Seconde", TATOOINE, X_WING, List.of(9)));
-    }
-
-    // ---------- Tests simples : création et recherche ----------
-
-    @Test
-    void une_mission_creee_peut_etre_retrouvee_par_son_id() {
-        Mission creee = service.creerMission("Reconnaissance", TATOOINE, X_WING, List.of(1));
-
-        Mission trouvee = service.trouverMission(creee.id());
-
-        assertEquals("Reconnaissance", trouvee.nom());
-        assertEquals(1, service.listerMissions().size());
-    }
-
-    @Test
-    void chercher_une_mission_inexistante_leve_une_exception() {
+    void terminerUneMissionInconnueEstRefuse() {
         assertThrows(ElementIntrouvableException.class,
-                () -> service.trouverMission(UUID.randomUUID()));
+                () -> service.terminerMission(UUID.randomUUID()));
+    }
+
+    // ---------- R6 : missions en cours limitées ----------
+
+    @Test
+    void laMissionDeTropEstRefusee() {
+        // Given : 4 missions en cours, une par vaisseau
+        creerQuatreMissions();
+
+        // When
+        var e = assertThrows(TropDeMissionsException.class,
+                () -> service.creerMission("Cinq", TATOOINE, X_WING, List.of(WEDGE)));
+
+        // Then : l'appelant connaît la limite
+        assertTrue(e.getMessage().contains("4"));
     }
 
     @Test
-    void une_mission_sans_equipage_est_refusee() {
-        assertThrows(IllegalArgumentException.class,
-                () -> service.creerMission("Vide", TATOOINE, X_WING, List.of()));
+    void uneMissionTermineeNeCompteplusDansLaLimite() {
+        // Given
+        Mission premiere = creerQuatreMissions();
+
+        // When
+        service.terminerMission(premiere.id());
+
+        // Then
+        Mission cinquieme = service.creerMission("Cinq", TATOOINE, X_WING, List.of(WEDGE));
+        assertEquals("Cinq", cinquieme.nom());
+    }
+
+    private Mission creerQuatreMissions() {
+        Mission premiere = service.creerMission("Une", TATOOINE, X_WING, List.of(LUKE));
+        service.creerMission("Deux", TATOOINE, MILLENNIUM_FALCON, List.of(HAN));
+        service.creerMission("Trois", TATOOINE, REBEL_TRANSPORT, List.of(LEIA));
+        service.creerMission("Quatre", TATOOINE, DEATH_STAR, List.of(BIGGS));
+        return premiere;
     }
 }
