@@ -48,15 +48,20 @@ public class MissionRepositoryFichier implements MissionRepository{
 
     @Override
     public Mission save(Mission mission) {
+        List<Mission> missions = new ArrayList<>(findAll());     // lire toutes les missions
+        missions.removeIf(m -> m.id().equals(mission.id()));    // enlever l'ancienne version
+        missions.add(mission);                                   // ajouter la nouvelle
         try {
             Files.createDirectories(chemin.toAbsolutePath().getParent());
-            String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(mission);
+            String json = mapper.writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(new Missions(missions));   
             Files.writeString(chemin, json);
         } catch (IOException | JacksonException e) {
             throw new IllegalStateException("Écriture impossible : " + chemin.toAbsolutePath(), e);
         }
         return mission;
     }
+
 
 
 }
