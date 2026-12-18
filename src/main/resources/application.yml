@@ -11,3 +11,7 @@ logging:
 
 mission:
   max-missions-en-cours: 4
+
+stockage:
+  type: fichier
+  chemin: data/missions.json
