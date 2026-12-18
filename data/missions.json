@@ -33,5 +33,25 @@
       "nom" : "Biggs Darklighter"
     } ],
     "statut" : "EN_COURS"
+  }, {
+    "id" : "d547482f-fd4b-43db-bfcb-5dfc0db195d6",
+    "nom" : "Reconnaissance-Hoth",
+    "planete" : {
+      "id" : 4,
+      "nom" : "Hoth"
+    },
+    "vaisseau" : {
+      "id" : 10,
+      "nom" : "Millennium Falcon",
+      "capacitePassagers" : 6
+    },
+    "personnages" : [ {
+      "id" : 1,
+      "nom" : "Luke Skywalker"
+    }, {
+      "id" : 5,
+      "nom" : "Leia Organa"
+    } ],
+    "statut" : "EN_COURS"
   } ]
 }
