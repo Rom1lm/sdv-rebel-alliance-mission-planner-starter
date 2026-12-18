@@ -36,15 +36,8 @@ public class VaisseauRepositorySwapi implements VaisseauRepository{
 
     @Override
     public Optional<Vaisseau> findById(int id) {
-        PageStarshipsDTO page;
-        try {
-            page = client.get()
-                    .uri("/starships/")
-                    .retrieve()
-                    .body(PageStarshipsDTO.class);
-        } catch (RestClientException e) {
-            throw new SwapiIndisponibleException("SWAPI indisponible", e);
-        }
-        return
+        return findAll().stream()
+                .filter(vaisseau -> vaisseau.id() == id)
+                .findFirst();
     }
 }
