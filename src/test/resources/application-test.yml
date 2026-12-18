@@ -1,2 +1,4 @@
 stockage:
   type: memoire
+catalogue:
+  source: local
