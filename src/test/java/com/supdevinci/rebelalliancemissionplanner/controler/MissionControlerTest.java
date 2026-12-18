@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.controller;
+package com.supdevinci.rebelalliancemissionplanner.controler;
 
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.UUID;
 
+import com.supdevinci.rebelalliancemissionplanner.controller.MissionControler;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
@@ -37,7 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 @WebMvcTest(MissionControler.class)
-class MissionControllerTest {
+class MissionControlerTest {
 
     @Autowired MockMvc mockMvc;
     @MockitoBean MissionService service;
