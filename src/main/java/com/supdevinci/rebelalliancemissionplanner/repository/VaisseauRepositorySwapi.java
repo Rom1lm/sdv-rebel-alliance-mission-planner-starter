@@ -31,21 +31,20 @@ public class VaisseauRepositorySwapi implements VaisseauRepository{
             throw new SwapiIndisponibleException("SWAPI indisponible", e);
         }
 
-        return List.of();
+        return
     }
 
     @Override
     public Optional<Vaisseau> findById(int id) {
-
-        StarshipDTO page;
+        PageStarshipsDTO page;
         try {
             page = client.get()
                     .uri("/starships/")
                     .retrieve()
-                    .body(StarshipDTO.class);
+                    .body(PageStarshipsDTO.class);
         } catch (RestClientException e) {
             throw new SwapiIndisponibleException("SWAPI indisponible", e);
         }
-        return Optional.empty();
+        return
     }
 }
