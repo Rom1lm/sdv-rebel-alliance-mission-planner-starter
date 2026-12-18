@@ -15,3 +15,8 @@ mission:
 stockage:
   type: fichier
   chemin: data/missions.json
+
+catalogue:
+  source: api
+  swapi:
+    url: https://swapi.dev/api

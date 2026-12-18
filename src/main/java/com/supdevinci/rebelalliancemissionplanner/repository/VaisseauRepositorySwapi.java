@@ -5,6 +5,7 @@ import com.supdevinci.rebelalliancemissionplanner.dto.swapi.PageStarshipsDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.swapi.StarshipDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.SwapiIndisponibleException;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@ConditionalOnProperty(name = "catalogue.source", havingValue = "api")
 public class VaisseauRepositorySwapi implements VaisseauRepository{
 
     RestClient client = RestClient.builder()

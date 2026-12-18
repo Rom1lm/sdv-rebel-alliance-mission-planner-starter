@@ -29,6 +29,14 @@ public class GestionnaireExceptions extends ResponseEntityExceptionHandler {
         return refuser(HttpStatus.CONFLICT, e);
     }
 
+    @ExceptionHandler(SwapiIndisponibleException.class)
+    public ProblemDetail swapiIndisponible(SwapiIndisponibleException e) {
+        LOG.warn("Catalogue des vaisseaux indisponible", e);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Le catalogue des vaisseaux est momentanément indisponible");
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail erreurInattendue(Exception e) {
         LOG.error("Erreur inattendue", e);
