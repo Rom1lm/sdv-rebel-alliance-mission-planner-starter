@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface MissionRepository {
 
+
     List<Mission> findAll() throws IOException;
 
     Optional<Mission> findById(UUID id);

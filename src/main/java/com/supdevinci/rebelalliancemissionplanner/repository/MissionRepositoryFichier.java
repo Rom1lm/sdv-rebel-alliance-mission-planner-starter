@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -10,11 +11,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
+@ConditionalOnProperty(name = "stockage.type", havingValue = "fichier")
 public class MissionRepositoryFichier implements MissionRepository{
 
+    private record Missions(List<Mission> missions) { }
 
     private final Path chemin;
     private final JsonMapper mapper;
@@ -24,21 +26,24 @@ public class MissionRepositoryFichier implements MissionRepository{
     }
 
     @Override
-    public List<Mission> findAll(){
-
-        try {
-        String missions = Files.readString(chemin);
-        mapper.readValue(chemin, Mission.class);
-
-        }catch (IOException e){
-
+    public List<Mission> findAll() {
+        if (!Files.exists(chemin)) {
+            return List.of();
         }
-        return ;
+        try {
+            String texte = Files.readString(chemin);
+            return mapper.readValue(texte, Missions.class).missions();
+        } catch (IOException | JacksonException e) {
+            throw new IllegalStateException("Lecture impossible : " + chemin.toAbsolutePath(), e);
+        }
     }
+
 
     @Override
     public Optional<Mission> findById(UUID id) {
-
+        return findAll().stream()
+                .filter(mission -> mission.id().equals(id))
+                .findFirst();
     }
 
     @Override

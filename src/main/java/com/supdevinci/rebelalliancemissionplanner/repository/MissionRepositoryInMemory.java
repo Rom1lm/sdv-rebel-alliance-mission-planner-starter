@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
+@ConditionalOnProperty(name = "stockage.type", havingValue = "memoire", matchIfMissing = true)
 public class MissionRepositoryInMemory implements MissionRepository {
 
     private final Map<UUID, Mission> missions = new ConcurrentHashMap<>();
