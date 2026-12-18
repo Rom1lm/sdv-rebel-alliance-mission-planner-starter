@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.controller;
+package com.supdevinci.rebelalliancemissionplanner.controler;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.*;
 import org.slf4j.Logger;

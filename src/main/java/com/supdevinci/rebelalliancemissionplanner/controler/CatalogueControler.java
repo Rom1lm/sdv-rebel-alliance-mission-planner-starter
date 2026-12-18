@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.controller;
+package com.supdevinci.rebelalliancemissionplanner.controler;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.*;
 import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;

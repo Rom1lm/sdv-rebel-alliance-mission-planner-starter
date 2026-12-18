@@ -21,6 +21,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryI
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+//Test unitaire
 class MissionServiceReglesTest {
 
     private static final int MAX_MISSIONS_EN_COURS = 4;

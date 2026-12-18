@@ -26,7 +26,7 @@ class RebelAllianceMissionPlannerApplicationTests {
     // Le scénario de l'énoncé : catalogue, créer, terminer, réengager le vaisseau
     @Test
     void terminerUneMissionPermetDeReengagerSonVaisseau() throws Exception {
-        // Given : le catalogue est consultable et une mission engage le X-wing
+        // Given
         mvc.perform(get("/catalogue/vaisseaux"))
                 .andExpect(status().isOk());
 
@@ -42,12 +42,12 @@ class RebelAllianceMissionPlannerApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vaisseau.nom").value("X-wing"));
 
-        // When : on termine la mission
+        // When
         mvc.perform(post(adresse + "/terminer"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("TERMINEE"));
 
-        // Then : le X-wing peut repartir
+        // Then
         mvc.perform(post("/missions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

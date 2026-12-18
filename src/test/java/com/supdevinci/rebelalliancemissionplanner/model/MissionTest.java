@@ -17,7 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-// Test unitaire : une mission invalide ne peut pas être construite.
+// Test unitaire
 class MissionTest {
 
     private static final UUID ID = UUID.randomUUID();
