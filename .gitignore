@@ -34,4 +34,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+<<<<<<< HEAD
 /.claude/
+=======
+data/
+>>>>>>> f085e19837aa7b4f957e2417e6c8ae87748a1a6b
