@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.controller;
+package com.supdevinci.rebelalliancemissionplanner.controler;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -19,7 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CatalogueControler.class)
-class CatalogueControllerTest {
+class CatalogueControlerTest {
 
     @Autowired MockMvc mockMvc;
     @MockitoBean CatalogueService service;

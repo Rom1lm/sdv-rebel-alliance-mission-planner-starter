@@ -75,7 +75,6 @@ public class MissionService {
                 .toList();
 
         // R6 : le nombre de missions en cours est limité.
-        // Vérifiée avant R3 : avec 4 vaisseaux, R3 refuserait toujours la 5e mission avant R6.
         if (missionsEnCours.size() >= maxMissionsEnCours) {
             throw new TropDeMissionsException(maxMissionsEnCours);
         }
